@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A bunker with two eyes in its slit, in one colour: Android tints notification icons -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="M3,17V13A9,9 0 0 1 21,13V17ZM5.500,10.500V14.500H18.500V10.500ZM7.750,12.500A1.500,1.500 0 1 0 10.750,12.500A1.500,1.500 0 1 0 7.750,12.500ZM13.250,12.500A1.500,1.500 0 1 0 16.250,12.500A1.500,1.500 0 1 0 13.250,12.500ZM1,18.500H23V21H1Z" />
+</vector>

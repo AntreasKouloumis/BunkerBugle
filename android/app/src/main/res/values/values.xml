@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BunkerBugle</string>
+    <string name="bubble_offer">Keep today\'s edition in a bubble over your other apps? It shows how many files are still censored. If Android shows a list of apps next, choose BunkerBugle and allow it.</string>
+    <string name="turn_on">Turn on</string>
+    <string name="turn_off">Turn off</string>
+    <string name="not_now">Not now</string>
+    <string name="bubble_on">The BunkerBugle bubble is on</string>
+    <string name="notices_ask">Allow notifications? BunkerBugle then shows that its bubble is on, with a button to turn it off, and it can remind you.</string>
+    <string name="allow">Allow</string>
+    <string name="nags_blocked">Notifications are blocked. Allow them for BunkerBugle in Android\'s settings.</string>
+    <string name="unpair">Unpair</string>
+    <string name="unpair_ask">Unpair this phone? You need a new code from your PC to connect again. Both keep the editions they have.</string>
+    <string name="cancel">Cancel</string>
+    <string name="pair_ask">Connect with the PC that made this code? Both will share the same editions and points.</string>
+    <string name="pair">Connect</string>
+    <string name="pairing">Connecting with your PC…</string>
+    <string name="scan_failed">The scanner did not start: %1$s</string>
+    <string name="channel_nags">Reminders</string>
+    <string name="channel_bubble">Bubble</string>
+    <color name="room">#0C1210</color>
+    <color name="ember">#17221D</color>
+    <color name="track">#B02D3F36</color>
+    <color name="bone">#EDF0E4</color>
+    <color name="fire">#FF3348</color>
+    <style name="App" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/room</item>
+        <item name="android:colorAccent">@color/fire</item>
+        <item name="android:statusBarColor">@color/room</item>
+        <item name="android:navigationBarColor">@color/room</item>
+    </style>
+    <style name="Panel" parent="App">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:windowAnimationStyle">@style/PanelMotion</item>
+    </style>
+    <style name="PanelMotion">
+        <item name="android:windowEnterAnimation">@anim/panel_in</item>
+        <item name="android:windowExitAnimation">@anim/panel_out</item>
+        <item name="android:activityCloseExitAnimation">@anim/panel_out</item>
+        <item name="android:taskCloseExitAnimation">@anim/panel_out</item>
+        <item name="android:taskToBackExitAnimation">@anim/panel_out</item>
+        <item name="android:taskToFrontEnterAnimation">@anim/panel_in</item>
+    </style>
+</resources>
