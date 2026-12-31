@@ -54,7 +54,7 @@
   /** The stamp touches the paper: now the ink, the noise and the points. */
   function slam() {
     const p = pending; pending = null; if (!p) return; const ink = $('ink'), r = ink.getBoundingClientRect(); ink.style.visibility = ''; const [x, y] = Fx.middle(ink); Fx.shake(p.good ? .9 : .5); buzz(p.good ? [50, 30, 30] : 40);
-    if (p.good) { Sound.stamp(Math.min(8, p.chain)); back.lift = 1; Fx.sparks(x, y, 22, .5); Fx.text(innerWidth / 2, r.top - 70, `+${p.points}`, 40); Fx.fly(x, y, Fx.middle($('points')), Math.min(16, 4 + p.chain * 2), (i) => Sound.star(i)); kit.say(p.chain > 1 ? `Clear signal, times ${Math.min(5, p.chain)}.` : 'Decoded. They said too much.'); } else { Sound.cut(); const n = edition()?.answers.filter((x) => x?.g === 0).length; kit.say(n === L.WRONG ? 'Traced. No extra edition today.' : 'Static. The signal starts again.', n === L.WRONG ? 6000 : undefined); }
+    if (p.good) { Sound.stamp(Math.min(8, p.chain)); back.lift = 1; Fx.sparks(x, y, 22, .5); Fx.text(innerWidth / 2, r.top - 70, `+${p.points}`, 40); Fx.fly(x, y, Fx.middle($('coin')), Math.min(16, 4 + p.chain * 2), (i) => Sound.star(i)); kit.say(p.chain > 1 ? `Clear signal, times ${Math.min(5, p.chain)}.` : 'Decoded. They said too much.'); } else { Sound.cut(); const n = edition()?.answers.filter((x) => x?.g === 0).length; kit.say(n === L.WRONG ? 'Traced. No extra edition today.' : 'Static. The signal starts again.', n === L.WRONG ? 6000 : undefined); }
     if (p.perfect || p.up) { Sound.fanfare(); Fx.foil(innerWidth / 2, innerHeight * .4, 60, 1.1); kit.say(p.up ? `New clearance: ${p.up}.` : `The whole edition. ${L.PERFECT} extra.`, 6000); } score(); game.mood(p.good ? 'win' : 'sad', p.perfect ? 1 : .6); game.update(); hatch();
   }
   function go() { const n = L.next(edition()); Sound.paper(); page = ''; if (n < 0) { page = 'page'; draw(); return; } at = n; draw(); const f = $('file'); f.classList.remove('deal'); void f.offsetWidth; f.classList.add('deal'); }
@@ -112,7 +112,7 @@
   }
   $('take').onsubmit = (e) => { e.preventDefault(); if (asks) asks(); };
   /** Leaks fly to the score, and everything that follows from it is checked. */
-  function earn(n, from) { const [x, y] = Fx.middle(from), was = $('rank').textContent; Sound.stamp(2); buzz(30); Fx.text(innerWidth / 2, y - 40, `+${n.toLocaleString('en-US')}`, 36); Fx.fly(x, y, Fx.middle($('points')), Math.min(16, 3 + Math.round(n / 100)), (i) => Sound.star(i)); draw(); game.mood('win', n >= B.THEORY ? 1 : .4); game.update(); if (rank() !== was) { Sound.fanfare(); kit.say(`New clearance: ${rank()}.`, 6000); } hatch(); }
+  function earn(n, from) { const [x, y] = Fx.middle(from), was = $('rank').textContent; Sound.stamp(2); buzz(30); Fx.text(innerWidth / 2, y - 40, `+${n.toLocaleString('en-US')}`, 36); Fx.fly(x, y, Fx.middle($('coin')), Math.min(16, 3 + Math.round(n / 100)), (i) => Sound.star(i)); draw(); game.mood('win', n >= B.THEORY ? 1 : .4); game.update(); if (rank() !== was) { Sound.fanfare(); kit.say(`New clearance: ${rank()}.`, 6000); } hatch(); }
   /** Hands a text to the share sheet of the phone, or to the clipboard. It pays when it left the app. */
   async function send(x) {
     const text = B.tell(kit.state, x), paid = () => { if (B.share(kit.state, x.id, now())) { kit.save(); earn(B.SHARE, $('pad')); } };

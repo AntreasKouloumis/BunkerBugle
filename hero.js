@@ -108,8 +108,11 @@
   }
 
   const nice = (n) => Math.round(n).toLocaleString('en-US');
+  /** The currency as an object, for the top bar. */
+  function currency(D) { const { M } = D; D.turn([0, 0, 0], [[0, 1.04], [.1, .8], [.34, .34], [.6, -.12], [.66, -.42], [.5, -.78], [.24, -.95], [0, -.99]], M.lit('#ff3348', .16)); }
   root.Hero = {
-    name: 'The Whistleblower', color: '#ff3348', ink: '#fff6ef', night: '#0a1411', low: '#24473a', coin: 'leaks', goal: 'open every file of an edition.', view: { at: [0, .02], zoom: .95 }, small: { zoom: 1.7, at: [-.3, .62] },
+    money: currency,
+    name: 'The Whistleblower', color: '#ff3348', ink: '#fff6ef', night: '#0a1411', low: '#24473a', coin: 'leaks', goal: 'open every file of an edition.', view: { at: [0, .02], zoom: .95 }, small: { zoom: 1.95, at: [-.28, .72] },
     slots: [{ id: 'coat', name: 'Coats', view: { at: [-.28, -.35], zoom: 1.25 } }, { id: 'mask', name: 'Masks', view: { at: [-.28, .62], zoom: 1.9 } }, { id: 'bugle', name: 'Bugles', view: { at: [.16, .16], zoom: 2, turn: -26 } }, { id: 'antenna', name: 'Antennas', view: { at: [.8, .16], zoom: 1.75, turn: -8 } }],
     items, badges, earned: (s) => L.book(s).points, daily: (s) => L.daily(s), figure, freeze: { name: 'Radio Silence', a: 'a', price: 8000, how: 'Nobody can trace a quiet line.' },
     heat: { name: 'Signal Map', colors: ['#5c1620', '#97202f', '#cf2c40', '#ff5a68'], miss: '#0a1411' },
