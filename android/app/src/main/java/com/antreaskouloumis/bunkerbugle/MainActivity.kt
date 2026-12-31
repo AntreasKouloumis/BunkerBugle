@@ -170,6 +170,12 @@ open class MainActivity : Activity() {
             }
         }
 
+        /** Hands a take or a theory to the app the user picks. */
+        @JavascriptInterface
+        fun share(text: String) = runOnUiThread {
+            startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null))
+        }
+
         @JavascriptInterface
         fun scan() = runOnUiThread { scanCode() }
 

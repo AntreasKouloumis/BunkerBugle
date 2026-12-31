@@ -12,7 +12,7 @@
     <string name="unpair">Unpair</string>
     <string name="unpair_ask">Unpair this phone? You need a new code from your PC to connect again. Both keep the editions they have.</string>
     <string name="cancel">Cancel</string>
-    <string name="pair_ask">Connect with the PC that made this code? Both will share the same editions and points.</string>
+    <string name="pair_ask">Connect with the PC that made this code? Both will share the same editions, leaks and red strings.</string>
     <string name="pair">Connect</string>
     <string name="pairing">Connecting with your PC…</string>
     <string name="scan_failed">The scanner did not start: %1$s</string>

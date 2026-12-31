@@ -1,10 +1,12 @@
 // The game: which word is blacked out, which wrong words stand beside it, and what a right guess is worth.
+if (typeof module !== 'undefined') { require('./game.js'); require('./board.js'); }
 (function (root) {
-  const DESKS = ['world', 'tech', 'crypto', 'money'], PER = 2, STEP = 100, TOP = 5, PERFECT = 500;
+  const Game = root.Game, Board = root.Board;
+  const DESKS = ['world', 'tech', 'crypto', 'money'], PER = 2, STEP = 100, TOP = 5, PERFECT = 500, READ = 20, WRONG = 3;
   const RANKS = [[0, 'Public'], [1000, 'Restricted'], [4000, 'Confidential'], [10000, 'Secret'], [22000, 'Top secret'], [45000, 'Eyes only']];
   const STOP = new Set('about above after again against ahead also amid among another because been before being below between both cannot could does doing down during each even ever every from further have having here hers himself into itself just like made make makes more most much must need next none only other ours over said same says shall should show shows since some still such take than that their them then there these they this those through today told toward under until upon very want wants week were what when where which while whom will with within without would year years your first last days years back come comes gets goes near'.split(' '));
-  /** `items` are the editions that were started. One that nobody touched yet is a draft, and it stays on its own device. */
-  const fresh = () => ({ v: 2, items: [], off: [], offAt: 0 });
+  /** `board` holds the red strings, see board.js. `items` are the editions that were started. One that nobody touched yet is a draft, and it stays on its own device. */
+  const fresh = () => ({ v: 2, items: [], board: [], off: [], offAt: 0, game: Game.fresh() });
   /** Days until an edition keeps only its answers. By then its stories have left the feeds. */
   const KEEP = 14, DAY = 864e5;
   function hash(t) { let h = 2166136261; for (const c of String(t)) h = Math.imul(h ^ c.codePointAt(0), 16777619); return h >>> 0; }
@@ -72,20 +74,37 @@
     const said = s.items.flatMap((e) => e.answers.map((x, i) => ({ ...x, e, i }))).filter((x) => x.g === 0 || x.g === 1).sort((a, b) => a.at - b.at || (a.e.id === b.e.id ? a.i - b.i : a.e.id < b.e.id ? -1 : 1)), got = {}; let points = 0, chain = 0;
     const pay = (e, n) => { points += n; got[e.id] = (got[e.id] || 0) + n; };
     for (const x of said) { chain = x.g ? chain + 1 : 0; if (x.g) pay(x.e, STEP * Math.min(TOP, chain)); }
-    for (const e of s.items) { if (e.answers.length && score(e) === e.answers.length) pay(e, PERFECT); points += e.points || 0; }
-    return { points, chain, got, days: [...new Set(s.items.flatMap((e) => (e.answers.length ? (done(e) ? [e.day] : []) : e.days || [])))] };
+    for (const e of s.items) { const read = e.answers.filter((x) => x?.g === -1).length; if (read) pay(e, read * READ); if (e.answers.length && score(e) === e.answers.length) pay(e, PERFECT); points += e.points || 0; }
+    points += Board.pay(s); return { points, chain, got, days: [...new Set(s.items.flatMap((e) => (e.answers.length ? (done(e) ? [e.day] : []) : e.days || [])))] };
   }
   /** Starts the edition if it is still a draft. Returns what the guess earned: { good, points, chain, perfect }. */
   function answer(s, draft, i, word, now) {
     const e = start(s, draft); if (mark(e, i) !== null) return null; const was = book(s).points, good = word === e.stories[i].word; e.answers[i] = { g: good ? 1 : 0, w: word, at: Math.max(now, touched(e) + 1) };
     const b = book(s); return { good, points: b.points - was, chain: b.chain, perfect: score(e) === e.answers.length };
   }
-  /** Reading without playing: everything opens, nothing is earned. */
+  /** Reading without decoding: everything opens, for a little each. */
   function openAll(s, draft, now) { const e = start(s, draft), at = Math.max(now, touched(e) + 1); e.answers = e.answers.map((x, i) => (mark(e, i) === null ? { g: -1, at } : x)); }
+  /** Reads only this one story. */
+  function read(s, draft, i, now) { const e = start(s, draft); if (mark(e, i) === null) e.answers[i] = { g: -1, at: Math.max(now, touched(e) + 1) }; }
+  /** Three wrong words in one edition: the call was traced, and the lines stay dead for the rest of the day. */
+  const traced = (s, day, sample = false) => s.items.some((e) => e.day === day && !!e.sample === !!sample && e.answers.filter((x) => x?.g === 0).length >= WRONG);
+  /** A day is won when every file of an edition was opened. Decoded ones make its square brighter than read ones. */
+  function daily(s) {
+    const days = new Map(); let first = '';
+    for (const e of s.items) for (const [day, v] of e.answers.length ? (done(e) ? [[e.day, .3 + .7 * score(e) / e.answers.length]] : []) : (e.days || []).map((d) => [d, .5])) { days.set(day, Math.max(days.get(day) || 0, v)); if (!first || day < first) first = day; }
+    return { first, of: (day) => ({ v: days.get(day) || 0, met: days.has(day) }) };
+  }
+  /** What the achievements ask for. */
+  function feats(s) {
+    const g = Board.groups(s).filter((x) => x.theory), called = Board.live(s, 'string').some((x) => x.called);
+    return { edition: s.items.some((e) => e.answers.length ? done(e) : e.days?.length), string: Board.live(s, 'string').length > 0, desks: g.some((x) => new Set([...x.stories.values()].map((c) => c.desk)).size === DESKS.length), called, tinfoil: g.length >= 10 && !called };
+  }
   /** Takes the step from [before] to [after] back. What the other device did in the meantime stays. */
   function undo(s, before, after, now) {
     const at = (state, e, i) => state.items.find((x) => x.id === e.id)?.answers[i] || null;
     for (const e of s.items) e.answers = e.answers.map((x, i) => { const old = at(before, e, i); return x && equal(x, at(after, e, i)) && !equal(x, old) ? { ...old, at: Math.max(now, x.at + 1) } : x; });
+    const was = new Map(before.board.map((x) => [x.id, x])), then = new Map(after.board.map((x) => [x.id, x]));
+    s.board = s.board.map((x) => { const old = was.get(x.id); return !equal(x, then.get(x.id)) || equal(x, old) ? x : { ...(old || { id: x.id, gone: true }), at: Math.max(now, x.at + 1) }; });
   }
   const setOff = (s, off, now) => { s.off = off; s.offAt = Math.max(now, s.offAt + 1); };
 
@@ -104,12 +123,15 @@
   /** Both devices get the same result, whatever the order. [b] may hold only some of the editions. */
   function merge(a, b) {
     const items = new Map(a.items.map((x) => [x.id, x])); for (const x of b.items) items.set(x.id, items.has(x.id) ? join(items.get(x.id), x) : x);
-    const off = newer({ v: a.off, at: a.offAt }, { v: b.off, at: b.offAt }); return structuredClone({ v: 2, items: [...items.values()].sort((x, y) => (x.id < y.id ? -1 : 1)), off: off.v, offAt: off.at });
+    const board = new Map((a.board || []).map((x) => [x.id, x])); for (const x of b.board || []) board.set(x.id, board.has(x.id) ? newer(board.get(x.id), x) : x);
+    const off = newer({ v: a.off, at: a.offAt }, { v: b.off, at: b.offAt }); return structuredClone({ v: 2, items: [...items.values()].sort((x, y) => (x.id < y.id ? -1 : 1)), board: [...board.values()].sort((x, y) => (x.id < y.id ? -1 : 1)), off: off.v, offAt: off.at, game: Game.merge(a.game, b.game) });
   }
   /** What the other device still misses after its message, or null. Editions it did not send count only when it sent [all]. */
   function missing(merged, theirs, all) {
     const known = new Map(theirs.items.map((x) => [x.id, x])), items = merged.items.filter((x) => (known.has(x.id) ? !equal(x, known.get(x.id)) : all));
-    return items.length || !equal({ ...merged, items: 0 }, { ...theirs, items: 0 }) ? { ...merged, items } : null;
+    // An older version sends no board and no game, and would throw them away again
+    const rest = (s) => ({ ...s, items: 0, board: theirs.board ? s.board : 0, game: 0 });
+    return items.length || !equal(rest(merged), rest(theirs)) || !Game.agrees(merged.game, theirs.game) ? { ...merged, items } : null;
   }
   /** What the bubble and the tab need while no page is running: the files left on [day]. On a later day a whole edition waits, `size`. */
   function brief(s, draft, day) { const e = current(s, draft, day), size = PER * (DESKS.length - s.off.length); return { day, left: e ? left(e) : size, all: e ? e.answers.length : size, size }; }
@@ -120,9 +142,9 @@
   function streak(days, now) { const has = new Set(days), d = new Date(now); d.setHours(12, 0, 0, 0); if (!has.has(dayOf(d))) d.setDate(d.getDate() - 1); let n = 0; while (has.has(dayOf(d))) { n++; d.setDate(d.getDate() - 1); } return n; }
   /** What was saved. The first draft of the page kept only sums, and they stay as one item. */
   function revive(d) {
-    if (d?.v === 2 && Array.isArray(d.items)) return { ...fresh(), ...d }; const s = fresh(); if (!Number.isFinite(d?.points)) return s;
+    if (d?.v === 2 && Array.isArray(d.items)) return { ...fresh(), ...d, game: Game.revive(d.game) }; const s = fresh(); if (!Number.isFinite(d?.points)) return s;
     if (d.points) s.items.push({ id: 'before', day: '', made: 0, points: d.points, days: d.days || [], answers: [] }); s.off = d.off || []; return s;
   }
-  root.Logic = { DESKS, PERFECT, RANKS, fresh, revive, words, secret, numbers, censor, grave, unseen, print, current, number, start, mark, next, done, right, score, left, book, answer, openAll, undo, setOff, tidy, merge, missing, same: equal, brief, rank, dayOf, streak };
+  root.Logic = { STOP, READ, WRONG, read, traced, daily, feats, DESKS, PERFECT, RANKS, fresh, revive, words, secret, numbers, censor, grave, unseen, print, current, number, start, mark, next, done, right, score, left, book, answer, openAll, undo, setOff, tidy, merge, missing, same: equal, brief, rank, dayOf, streak };
 })(globalThis);
 if (typeof module !== 'undefined') module.exports = globalThis.Logic;

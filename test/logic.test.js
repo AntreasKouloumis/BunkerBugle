@@ -19,8 +19,8 @@ test('grave news is printed openly and never becomes a guess', () => {
 });
 test('a draft waits all day, and a new day needs a new one', () => { const { s, e } = ready(); assert.equal(L.current(s, e, D, true), e); assert.equal(L.current(s, e, '2026-12-25', true), null); assert.equal(L.current(s, e, D), null, 'made-up news stays apart'); });
 test('a draft goes when its stories were read on the other device', () => { const { s, e } = ready(), other = L.print(L.fresh(), { desks: { world: NEWS.desks.world, tech: NEWS.desks.tech }, sample: true }, D, T + 5); play(s, other, [null]); assert.equal(L.current(s, e, D, true).id, other.id); L.openAll(s, other, T + 9); assert.equal(L.current(s, e, D, true).id, other.id); });
-test('reading without playing opens everything and earns nothing, and can be taken back', () => {
-  const { s, e } = ready(); play(s, e, [null]); const before = structuredClone(s); L.openAll(s, e, T + 9); assert.ok(L.done(s.items[0])); assert.equal(L.book(s).points, 100); assert.equal(L.score(s.items[0]), 1);
+test('reading without decoding opens everything for 20 each, and can be taken back', () => {
+  const { s, e } = ready(); play(s, e, [null]); const before = structuredClone(s); L.openAll(s, e, T + 9); assert.ok(L.done(s.items[0])); assert.equal(L.book(s).points, 100 + 7 * 20); assert.equal(L.score(s.items[0]), 1);
   L.undo(s, before, structuredClone(s), T + 10); assert.equal(L.left(s.items[0]), 7); assert.equal(L.score(s.items[0]), 1); assert.equal(L.answer(s, e, 1, e.stories[1].word, T + 11).points, 200);
 });
 test('a desk that is off stays out', () => { const s = L.fresh(); L.setOff(s, ['crypto', 'money'], T); assert.ok(ready(s).e.stories.every((x) => ['world', 'tech'].includes(x.desk))); assert.equal(L.brief(s, null, D).left, 4); });
@@ -34,3 +34,8 @@ test('feeds: RSS with CDATA and entities, Atom, and links that are not web pages
   assert.equal(parse('<feed><entry><title>Hi</title><link rel="alternate" href="https://b.example/?a=1&amp;b=2"/><summary>x</summary></entry></feed>')[0].link, 'https://b.example/?a=1&b=2');
 });
 test('a desk whose feed failed keeps its headlines', () => { const item = '<item><title>Ants learn to queue</title><link>https://a.example/1</link></item>', one = news({ world: item, tech: item }, null, 1), two = news({ world: item.replace('/1', '/2') }, one, 2); assert.equal(two.at, 2); assert.equal(two.desks.world.stories[0].link, 'https://a.example/2'); assert.equal(two.desks.tech.stories[0].link, 'https://a.example/1'); assert.equal(news({}, one, 3), null); });
+test('one file can be read on its own', () => { const { s, e } = ready(); L.read(s, e, 2, T); assert.equal(L.book(s).points, 20); assert.equal(L.left(s.items[0]), 7); });
+test('three wrong words in one edition are traced, for that day only', () => { const { s, e } = ready(); play(s, e, ['no', 'no']); assert.equal(L.traced(s, D, true), false); L.answer(s, e, 2, 'no', T + 9); assert.equal(L.traced(s, D, true), true); assert.equal(L.traced(s, '2026-12-25', true), false); });
+test('a day is won when every file is open, and decoding makes it brighter', () => {
+  const { s, e } = ready(); play(s, e, [null, null, null, null]); assert.equal(L.daily(s).of(D).met, false); L.openAll(s, e, T + 9); assert.deepEqual(L.daily(s).of(D), { v: .3 + .7 / 2, met: true }); assert.equal(L.daily(s).first, D);
+});

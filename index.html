@@ -15,15 +15,19 @@
 <div id="app">
   <header>
     <div id="score"><b id="points">0</b><span id="rank"></span></div>
-    <button id="shelf" class="quiet" type="button" aria-pressed="false">Front page</button>
-    <button id="gear" class="quiet" type="button" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.13 10.03L21.86 10.31L21.86 13.69L19.13 13.97L18.44 15.65L20.17 17.77L17.77 20.17L15.65 18.44L13.97 19.13L13.69 21.86L10.31 21.86L10.03 19.13L8.35 18.44L6.23 20.17L3.83 17.77L5.56 15.65L4.87 13.97L2.14 13.69L2.14 10.31L4.87 10.03L5.56 8.35L3.83 6.23L6.23 3.83L8.35 5.56L10.03 4.87L10.31 2.14L13.69 2.14L13.97 4.87L15.65 5.56L17.77 3.83L20.17 6.23L18.44 8.35Z"/><circle cx="12" cy="12" r="3.2"/></svg></button>
+    <div id="heroSpot"></div>
+    <button id="shelf" class="quiet icon" type="button" aria-pressed="false" aria-label="Front page" title="Front page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h13v14H5.500A1.500 1.500 0 0 1 4 17.500ZM17 9h3v8.500a1.500 1.500 0 0 1-3 0M7 9h7M7 12.500h7M7 16h4"/></svg></button>
+    <button id="strings" class="quiet icon" type="button" aria-pressed="false" aria-label="Red string board" title="Red string board"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.500 7.500 18 5 14.500 18.500Z"/><circle cx="5.500" cy="7.500" r="2.300"/><circle cx="18" cy="5" r="2.300"/><circle cx="14.500" cy="18.500" r="2.300"/></svg></button>
+    <button id="gear" class="quiet icon" type="button" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.13 10.03L21.86 10.31L21.86 13.69L19.13 13.97L18.44 15.65L20.17 17.77L17.77 20.17L15.65 18.44L13.97 19.13L13.69 21.86L10.31 21.86L10.03 19.13L8.35 18.44L6.23 20.17L3.83 17.77L5.56 15.65L4.87 13.97L2.14 13.69L2.14 10.31L4.87 10.03L5.56 8.35L3.83 6.23L6.23 3.83L8.35 5.56L10.03 4.87L10.31 2.14L13.69 2.14L13.97 4.87L15.65 5.56L17.77 3.83L20.17 6.23L18.44 8.35Z"/><circle cx="12" cy="12" r="3.2"/></svg></button>
   </header>
 <main id="stage">
     <article id="file" class="paper"><header><b>BunkerBugle</b><span id="date"></span></header><p id="desk"></p><h1 id="title"></h1><p id="text"></p><footer><span id="source"></span></footer><div id="ink" hidden></div></article>
     <div id="page" class="paper" hidden></div>
+    <section id="board" hidden aria-label="Red string board"><svg id="yarn" aria-hidden="true"></svg><div id="pins"></div></section>
     <p id="empty" hidden></p>
   </main>
   <div id="pips" role="img"></div>
+  <form id="take" hidden autocomplete="off"><input id="said" type="text" maxlength="240" enterkeyhint="done" aria-label="Your take"><button type="submit">Pin</button></form>
   <div id="pad"></div>
   <div id="note"><p id="line" aria-live="polite"></p><button id="undo" type="button" hidden>Undo</button></div>
   <aside id="lab" hidden aria-label="Test lab"><p>Test lab. These stories are made up.</p><button id="labLeave" type="button">Leave</button></aside>
@@ -68,7 +72,9 @@
         </div>
       </section>
       <section id="pageLab" role="tabpanel" aria-label="Test lab">
-        <div class="card"><p><span>Try it with a made-up edition. Your clearance stays untouched.</span> <button id="labToggle" type="button">Open</button></p></div>
+        <div class="card"><p><span>Try it with a made-up edition. Your clearance stays untouched.</span> <button id="labToggle" type="button">Open</button></p>
+          <p><span>A board with a theory, and a headline that proves it</span> <button id="labBoard" type="button">Show</button></p>
+          <p><span>45,000 leaks, one file before the hatch</span> <button id="labHatch" type="button">Show</button></p></div>
       </section>
     </div>
   </div>
@@ -83,13 +89,18 @@
 <script src="news.js"></script>
 <script src="sample.js"></script>
 <script src="feeds.js"></script>
+<script src="game.js"></script>
+<script src="board.js"></script>
 <script src="logic.js"></script>
+<script src="hero.js"></script>
 <script src="sync.js"></script>
 <script src="qr.js"></script>
 <script src="kit.js"></script>
 <script src="audio.js"></script>
 <script src="fx.js"></script>
 <script src="gl.js"></script>
+<script src="doll.js"></script>
+<script src="play.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
