@@ -1,15 +1,15 @@
-// The Whistleblower at the listening post, and everything to wear and to listen with. No page here, so Node can test it.
+// The Whistleblower, a hacker in a hood and a mask, at the listening post, and everything to wear and to listen with. No page here, so Node can test it.
 (function (root) {
   const L = root.Logic, B = root.Board;
   // A thing without a price is won with a streak or an achievement.
   const items = [
-    { id: 'trench', slot: 'coat', name: 'Trench Coat', c: '#b8925a', d: '#8a6636' },
+    { id: 'trench', slot: 'coat', name: 'Black Hoodie', c: '#333a47', d: '#c2263a' },
     { id: 'gloves', slot: 'coat', name: 'Fingerless Gloves', streak: 10, tier: 'rare', c: '#4a5a48', d: '#2f3a2e' },
     { id: 'paper', slot: 'coat', name: 'Newspaper Coat', price: 10000, c: '#efe7d2', d: '#cfc5ab' },
-    { id: 'string', slot: 'coat', name: 'Red String Coat', badge: 'string', tier: 'rare', c: '#2b2f38', d: '#1c1f26' },
+    { id: 'string', slot: 'coat', name: 'Red String Coat', badge: 'string', tier: 'rare', c: '#5a5148', d: '#38322c' },
     { id: 'baron', slot: 'coat', name: 'Press Baron Velvet', price: 35000, tier: 'rare', c: '#7a1230', d: '#e8b64c' },
     { id: 'statue', slot: 'coat', name: 'Your Statue in the City Square', streak: 1000, tier: 'epic', c: '#c98a3c', d: '#c98a3c' },
-    { id: 'fedora', slot: 'mask', name: 'Hat in the Shadows' },
+    { id: 'fedora', slot: 'mask', name: 'The Grin' },
     { id: 'burglar', slot: 'mask', name: 'Burglar Mask', price: 10000 },
     { id: 'gas', slot: 'mask', name: 'Gas Mask', price: 35000, tier: 'rare' },
     { id: 'shades', slot: 'mask', name: 'Told You Shades', badge: 'called', tier: 'epic' },
@@ -38,54 +38,51 @@
   ];
 
   function figure(D, look, { win = 0, sad = 0 }) {
-    const { M, all, move, rotX, rotY, rotZ, grow } = D, { coat, mask, bugle, antenna } = look, bronze = coat.id === 'statue', wave = Math.sin(D.t * 1.7), hop = win * Math.abs(Math.sin(D.t * 8)) * .16;
+    const { M, all, move, rotX, rotY, rotZ, grow } = D, { coat, mask, bugle, antenna } = look, bronze = coat.id === 'statue', wave = Math.sin(D.t * 1.7), hop = win * Math.abs(Math.sin(D.t * 8)) * .16, red = '#ff3348';
     // The statue is cast in one metal, whatever it wears
-    const cloth = (c) => (bronze ? M.gold('#c98a3c') : M.cloth(c)), skin = (c) => (bronze ? M.gold('#c98a3c') : M.skin(c)), shiny = (c) => (bronze ? M.gold('#c98a3c') : M.shiny(c)), matt = (c) => (bronze ? M.gold('#a86f2c') : M.matt(c)), print = () => (bronze ? M.gold('#c98a3c') : M.cloth(coat.c));
+    const cast = M.gold('#d9963c'), paint = (kind) => (c, d) => (bronze ? cast : M[kind](c, d)), cloth = paint('cloth'), skin = paint('skin'), shiny = paint('shiny'), matt = paint('matt'), main = cloth(coat.c, coat.d), edge = coat.id === 'baron' && !bronze ? M.gold() : cloth(coat.d), steel = bronze ? cast : M.metal('#7d8f8a'), lamp = (c, k) => (bronze ? cast : M.light(c, k));
 
-    // ---- The listening post: a steel desk with a receiver on it, or the plinth in the square ----
-    if (bronze) { D.box([0, -1.12, 0], [1.75, .34, 1.1], M.stone('#b9b7ae', '#94928a'), grow(1), .04, .02); D.box([0, -.9, 0], [1.5, .16, .92], M.stone('#cfcdc4', '#a9a79e'), grow(1), .03, .02); D.box([0, -1.12, .57], [.86, .17, .03], M.gold(), grow(1), .02, .01); for (let i = 0; i < 3; i++) D.box([0, -1.08 - i * .04, .59], [.62 - i * .14, .014, .01], M.matt('#6b4612')); }
-    D.group(move(.62, -.62, .16), () => {
-      const steel = bronze ? M.stone('#b9b7ae', '#94928a') : M.metal('#5c6f68'); if (!bronze) { D.box([0, .02, 0], [.86, .06, .62], steel, grow(1), .03, .015); D.pair((s) => D.rod([[s * .36, 0, .2], [s * .38, -.62, .24]], .035, M.metal('#46564f'))); D.pair((s) => D.rod([[s * .36, 0, -.2], [s * .38, -.62, -.24]], .035, M.metal('#46564f'))); }
-      D.box([0, .27, 0], [.7, .42, .44], bronze ? M.gold('#c98a3c') : M.shiny('#31473d'), grow(1), .06, .03); D.box([0, .27, .215], [.6, .33, .03], M.matt('#16211c'), grow(1), .03, .01);
-      D.ball([-.14, .3, .23], [.115, .115, .03], M.light('#ffd9a0', .8)); const swing = D.calm ? .4 : Math.sin(D.t * 5.3) * .5 + Math.sin(D.t * 13) * .25 + win * .4; D.rod([[-.14, .24, .262], [-.14 + Math.sin(swing) * .1, .24 + Math.cos(swing) * .11, .262]], .009, M.matt('#c22a1f'));
-      for (let i = 0; i < 3; i++) D.ball([.12 + (i % 2) * .12, .35 - Math.floor(i / 2) * .13, .235], [.042, .042, .03], M.metal('#d8c08a')); D.ball([.24, .22, .235], .028, M.light(sad > .3 ? '#41557c' : '#ff3348', D.calm || Math.sin(D.t * 4) > -.3 ? 2 : .4));
-      D.group(move(.14, .48, -.08), () => aerial(D, antenna, win));
-    });
+    // ---- The hatch of a bunker, or the plinth in the square ----
+    if (bronze) { D.box([0, -1.36, 0], [1.75, .30, 1.3], M.stone('#b9b7ae', '#94928a'), grow(1), .04, .02); D.box([0, -1.20, 0], [1.4, .12, 1.1], M.stone('#cfcdc4', '#a9a79e'), grow(1), .03, .02); D.box([0, -1.36, .665], [.86, .17, .03], M.gold(), grow(1), .02, .01); for (let i = 0; i < 3; i++) D.box([0, -1.32 - i * .04, .685], [.62 - i * .14, .014, .01], M.matt('#6b4612')); }
+    else { D.turn([0, -1.34, 0], [[0, .12], [.66, .12], [.68, .16], [.80, .16], [.84, .10], [.84, -.06], [.72, -.12], [0, -.12]], M.metal('#56655f'), grow(1), true); D.ring([0, -1.43, 0], .80, .03, M.light(red, 1.5)); for (let i = 0; i < 8; i++) D.ball([Math.cos(i * .785 + .3) * .75, -1.175, Math.sin(i * .785 + .3) * .75], [.04, .02, .04], M.metal('#aab8b2')); }
 
-    // ---- The Whistleblower ----
-    D.group(all(move(-.3, bronze ? .06 + hop * .3 : hop, 0), rotY(9), rotZ(wave * .8), rotX(sad * 6)), () => {
-      const base = bronze ? -.88 : -1.2; D.pair((s) => { D.rod([[s * .16, -.62, 0], [s * .17, base + .1, 0]], .1, cloth('#2a2d31')); D.ball([s * .18, base + .07, .07], [.13, .09, .2], shiny('#17130f')); });
-      D.turn([0, 0, 0], [[.0, -.82], [.47, -.84], [.49, -.78], [.4, -.42], [.33, -.12], [.33, .06], [.26, .2], [.12, .27], [0, .27]], print(), rotY(0), false, .78);
-      D.box([0, -.24, 0], [.72, .085, .56], bronze ? M.gold('#a86f2c') : coat.id === 'baron' ? M.gold() : cloth(coat.d), grow(1), .12, .03); D.box([.0, -.24, .275], [.12, .12, .04], M.gold(), grow(1), .02, .015); D.rod([[0, .16, .24], [.015, -.2, .29], [.03, -.8, .38]], .016, bronze ? M.gold('#a86f2c') : cloth(coat.d));
-      D.pair((s) => { D.group(all(move(s * .15, .14, .2), rotZ(s * -28), rotX(-14)), () => D.box([0, 0, 0], [.13, .3, .05], bronze ? M.gold('#a86f2c') : cloth(coat.d), grow(1), .03, .02)); if (coat.id === 'baron') D.ball([s * .32, .14, 0], [.13, .06, .13], M.gold()); for (let i = 0; i < 2; i++) D.ball([s * .11, -.08 - i * .3, .29 + i * .03], .028, shiny(coat.id === 'baron' ? '#e8b64c' : '#2b1a0c')); });
-      if (coat.id === 'string') { const r = M.shiny('#ff3348'), p = [[-.26, .02, .2], [.2, -.1, .25], [-.18, -.38, .31], [.26, -.52, .3], [-.3, -.68, .3]]; D.rod(p, .012, r, false); D.rod([p[0], [.02, -.4, .33], p[3]], .012, r, false); for (const q of p) { D.ball(q, .032, r); D.box([q[0], q[1] - .06, q[2] + .012], [.1, .08, .012], M.matt('#efe7d2'), rotZ(q[0] * 40)); } }
+    D.group(all(move(0, hop * (bronze ? .3 : 1), 0), rotY(6), rotZ(wave * .6), rotX(sad * 6)), () => {
+      D.pair((s) => { D.clay('leg', (c) => c.blend(.07, c.limb(.17, -.62, 0, .18, .23, -.98, .02, .135)), cloth('#3c4656', '#242a35'), grow(s, 1, 1)); D.boot([s * .25, -1.21, .03], s, matt('#22262e', bronze ? undefined : '#c2283a'), rotY(s * 20), 1.02); });
+      // A backpack that hears everything, with the antenna on it
+      D.box([0, -.02, -.44], [.74, .80, .30], bronze ? cast : M.shiny('#3f5a4c'), grow(1), .1, .06); D.pair((s) => { D.turn([s * .41, -.30, -.42], [[0, -.16], [.09, -.16], [.1, -.1], [.1, .12], [.06, .18], [0, .18]], bronze ? cast : M.shiny('#2c4036')); D.ball([s * .26, .26, -.30], .03, lamp(red, D.calm || Math.sin(D.t * 4 + s) > -.3 ? 2 : .4)); }); D.rod([[.30, .34, -.46], [.42, .58, -.48], [.42, .78, -.48]], .045, steel); D.group(all(move(.42, .76, -.48), grow(1.35)), () => aerial(D, antenna, win));
+      // The coat
+      const robe = (c) => c.cut(.04, c.blend(.11, c.egg(0, .02, 0, .48, .30, .31), c.egg(0, -.36, .02, .38, .34, .28), c.limb(0, -.45, .0, .32, 0, -.72, .01, .40), c.both(c.egg(.43, .08, -.01, .19, .18, .19))), c.block(0, -1.27, 0, 2, .40, 2, .01), c.egg(0, -.95, .40, .10, .34, .22));
+      D.clay('robe', robe, main); D.clay('hem', (c) => c.patch(robe(c), .016, c.block(0, -.835, 0, 1, .045, 1, .01), c.block(0, -.10, .5, .022, 1, .5, .01)), edge, grow(1), .034); D.clay('pouch', (c) => c.patch(robe(c), .035, c.cut(.02, c.block(0, -.42, .5, .27, .15, .5, .04), c.both(c.egg(.31, -.33, .4, .1, .12, .6)))), coat.id === 'paper' || coat.id === 'string' ? edge : main, grow(1), .034);
+      D.pair((s) => { D.rod([[s * .33, .28, .10], [s * .30, .10, .27], [s * .33, -.16, .28], [s * .40, -.28, .10]], .045, matt('#1b1e24')); D.rod([[s * .09, .16, .30], [s * .10, .02, .33], [s * .085, -.10 - (s > 0 ? .05 : 0), .335]], .016, bronze ? cast : M.shiny(red)); D.ball([s * .085, -.12 - (s > 0 ? .05 : 0), .335], [.022, .04, .022], steel); if (coat.id === 'baron') D.clay('epaulette', (c) => c.egg(.47, .22, 0, .18, .07, .17, [0, 0, -18]), edge, grow(s, 1, 1)); });
+      if (coat.id === 'string') { const r = bronze ? cast : M.shiny(red), p = [[-.28, .06, .29], [.24, -.06, .32], [-.22, -.36, .33], [.26, -.52, .33], [-.24, -.74, .37]]; D.rod(p, .014, r, false); D.rod([p[0], [.02, -.34, .36], p[3]], .014, r, false); for (const q of p) { D.ball([q[0], q[1], q[2] + .02], .036, r); D.box([q[0], q[1] - .07, q[2] + .01], [.13, .10, .012], M.matt('#efe7d2'), all(rotY(q[0] * 90), rotZ(q[0] * 40))); } }
       // Headlines and columns
-      if (coat.id === 'paper') D.pair((s) => { const ink = M.matt('#3a352b'); D.box([s * .2, -.36, .27], [.2, .045, .012], ink, all(rotY(s * 24), rotX(-9))); for (let i = 0; i < 6; i++) D.box([s * (.205 + i * .008), -.43 - i * .05, .285 + i * .011], [i % 3 === 2 ? .13 : .2, .014, .012], ink, all(rotY(s * 24), rotX(-9))); });
+      if (coat.id === 'paper') D.clay('print', (c) => c.patch(robe(c), .008, ...[-1, 1].flatMap((s) => [c.block(s * .23, .10, .5, .13, .035, .5, .005), ...[0, 1, 2, 3].map((i) => c.block(s * .23, .02 - i * .055, .5, i === 3 ? .08 : .13, .012, .5, .004)), ...[0, 1, 2].map((i) => c.block(s * .24, -.66 - i * .055, .5, .12, .012, .5, .004))])), M.matt('#3a352b'), grow(1), .022);
       // Left hand on the headphones, right hand on the bugle
-      const hand = (p) => { if (coat.id === 'gloves') { D.ball(p, .098, M.matt('#c22a1f')); for (let i = 0; i < 3; i++) D.ball([p[0] - .04 + i * .04, p[1] + .075, p[2] + .035], .033, skin('#f0b48a')); } else D.ball(p, .09, skin('#f0b48a')); };
-      const up = .02 + wave * .012; D.rod([[-.29, .1, 0], [-.6, .12, .08], [-.47, .5 + up, .1]], .095, print()); hand([-.44, .56 + up, .13]);
-      const lift = win * .2 - sad * .12, H = [.5, .1 + lift, .34]; D.rod([[.28, .1, .02], [.5, -.12 + lift * .5, .12], [.49, .05 + lift, .28]], .095, print()); hand(H);
-      D.group(all(move(...H), rotY(24), rotX(-18 - win * 12)), () => horn(D, bugle, win, bronze));
-      D.group(all(move(0, .56, .02), rotY(wave * 5 + 6), rotX(sad * 12 - win * 6)), () => head(D, mask, { win, sad, bronze, skin, shiny, matt, cloth }));
+      const free = coat.id === 'gloves' && !bronze, glove = free ? M.cloth('#c22a1f') : shiny('#1d2129', '#3a4250'), tips = free ? M.skin('#f0b48a') : null;
+      D.group(move(0, wave * .01, 0), () => { D.clay('armL', (c) => c.blend(.07, c.limb(-.45, .08, 0, .155, -.86, .0, .06, .125), c.limb(-.86, .0, .06, .125, -.70, .36, .12, .13)), main); D.fist([-.62, .58, .10], -1, glove, all(rotZ(-38), rotY(50)), 1.02, tips); });
+      const lift = win * .22 - sad * .14, H = [.77, -.02, .40]; D.group(move(0, lift, 0), () => { D.clay('armR', (c) => c.blend(.07, c.limb(.45, .08, 0, .155, .78, -.24, .08, .125), c.limb(.78, -.24, .08, .125, .77, -.14, .32, .13)), main); D.fist(H, 1, glove, rotX(-12), 1.08, tips); D.group(all(move(H[0], H[1] + .10, H[2] + .08), rotY(-16), rotX(-22 - win * 14), grow(1.45)), () => horn(D, bugle, win, bronze)); });
+      D.group(all(move(0, .60, .05), rotY(wave * 5 - 4), rotX(sad * 12 - win * 6)), () => head(D, mask, { win, sad, bronze, skin, shiny, matt, cloth, main, edge, cast, lamp, steel }));
     });
   }
-  function head(D, { id }, { win, sad, bronze, skin, shiny, matt, cloth }) {
-    const { M, all, move, rotX, rotY, rotZ, grow } = D, bare = id !== 'gas' && id !== 'owl';
-    D.ball([0, .02, 0], [.35, .36, .33], id === 'owl' ? matt('#7a5a3a') : skin('#f0b48a')); D.rod([[-.35, .02, .02], [-.27, .36, .0], [0, .47, -.02], [.27, .36, .0], [.35, .02, .02]], .034, shiny('#22262a')); D.pair((s) => { D.ball([s * .36, .01, .02], [.075, .13, .12], shiny('#22262a')); D.ball([s * .41, .01, .02], [.03, .07, .07], M.light('#ff3348', bronze ? .3 : 1.3)); });
-    if (bare) {
-      if (id !== 'shades') D.pair((s) => { const wink = !D.calm && D.t % 4.4 < .12; D.ball([s * .125, .05, .3], [.052, wink ? .008 : sad > .4 ? .035 : .068, .03], matt('#14100d')); D.ball([s * .125 + .018, .075, .327], .016, M.light('#ffffff', 1.2)); });
-      if (id !== 'fedora') { D.ball([0, -.05, .345], [.05, .045, .05], skin('#e59d74')); D.rod(Array.from({ length: 7 }, (_, i) => { const k = i / 3 - 1; return [k * .1 + .02, -.17 + (sad > .4 ? -1 : 1) * k * k * .04 + (win > .1 ? .01 : 0), .3 - k * k * .02]; }), .014, matt('#6b2a1e')); }
-      D.ball([0, .22, -.07], [.35, .2, .29], matt('#3a2417'));
-    }
+  function head(D, { id }, { win, sad, bronze, skin, shiny, matt, cloth, main, edge, cast, lamp, steel }) {
+    const { M, all, move, rotX, rotY, rotZ, grow } = D, bare = ['burglar', 'shades', 'tinfoil'].includes(id), red = '#ff3348', on = (x, y, out = .008) => [x, y, .03 + (.385 + out) * Math.sqrt(Math.max(.02, 1 - (x / .37) ** 2 - ((y + .02) / .43) ** 2))];
+    // The hood, a fold around it, and headphones on top
+    if (id !== 'owl') { const hood = (c) => c.cut(.05, c.blend(.10, c.egg(0, .06, -.07, .51, .50, .49), c.limb(0, .34, -.20, .24, .02, .60, -.44, .06), c.egg(0, -.34, -.02, .42, .20, .36)), c.egg(0, -.02, .44, .37, .44, .46)); D.clay('hood', hood, main); D.rod(Array.from({ length: 37 }, (_, k) => { const a = k / 36 * 6.283, x = Math.sin(a) * .388, y = -.01 + Math.cos(a) * .445; return [x, y, .335 - Math.abs(x) * .36 - Math.max(0, y) * .05]; }), .046, edge); D.ball([0, .0, -.02], [.385, .43, .33], matt('#07080b')); }
+    D.rod([[-.50, .04, .0], [-.44, .36, -.02], [-.24, .56, -.03], [0, .625, -.04], [.24, .56, -.03], [.44, .36, -.02], [.50, .04, .0]], .042, shiny('#14171c')); D.pair((s) => D.group(all(move(s * .50, .0, .02), rotZ(-90 * s)), () => { D.turn([0, 0, 0], [[0, -.04], [.17, -.04], [.185, .02], [.16, .09], [0, .09]], shiny('#22262e')); D.ring([0, .085, 0], .11, .022, lamp(red, 1.8)); D.ball([0, .09, 0], [.07, .02, .07], steel); }));
+    if (bare) { D.face('leaker', skin('#eab08c', '#d8735a'), { jaw: .29, chin: .13 }); if (id !== 'shades') D.pair((s) => D.eye([s * .155, .03, .33], s, { r: .082, iris: '#c22a3a', mad: .35, skin: skin('#eab08c'), shut: !D.calm && D.t % 4.4 < .12, look: .2 })); D.brows(matt('#2a1a14'), { mad: .4 - sad }); D.mouth([0, -.21, .345], { smile: sad > .4 ? -.7 : .8, open: win > .1 ? .7 : 0 }); }
     if (id === 'fedora') {
-      D.group(all(move(0, .27, 0), rotX(-10 + sad * 8), rotZ(-6)), () => { D.turn([0, 0, 0], [[0, .3], [.17, .3], [.25, .22], [.31, .02], [.52, -.02], [.54, .015], [.31, .06]], cloth('#4a4238'), grow(1)); D.turn([0, .045, 0], [[.318, -.03], [.318, .05], [.29, .055], [.29, -.03]], M.shiny(bronze ? '#a86f2c' : '#ff3348'), grow(1), true); });
-      D.turn([0, -.2, .02], [[.3, -.1], [.36, -.03], [.355, .06], [.31, .11], [.29, .05]], cloth('#c22a1f')); D.ball([.2, -.3, .27], [.09, .15, .05], cloth('#a92318'), rotZ(18));
+      // A mask of its own: smooth and white, with laughing eyes and a smug smile. No beard and no moustache.
+      const line = (pts, r, h, out = .006) => D.rod(pts.map(([x, y]) => on(x, y, out)), r, h), black = matt('#17181f'), paintRed = bronze ? cast : M.paint(red, null, .6);
+      D.clay('porcelain', (c) => c.cut(.012, c.blend(.05, c.egg(0, -.02, .03, .37, .43, .385), c.egg(0, -.03, .395, .040, .085, .050), c.both(c.egg(.20, -.07, .30, .08, .055, .055))), c.block(0, 0, -.5, 1, 1, .58, .01)), bronze ? cast : M.paint('#f7f4f0', null, .8), grow(1), .032);
+      const k = sad > .4 ? -1 : 1; D.pair((s) => line(Array.from({ length: 9 }, (_, i) => { const u = i / 4 - 1; return [s * .165 + u * .085, .055 + k * (.045 - u * u * .060) + (s > 0 ? .012 : 0)]; }), .0215 + win * .003, black));
+      line(Array.from({ length: 13 }, (_, i) => { const u = i / 6 - 1; return [u * .190 + .012, -.245 + k * (u * u * .080 + u * .040)]; }), .0195, black); if (win > .2) D.sheet('laugh', (u, v) => { const x = (u * 2 - 1) * .165 + .012, w = (u * 2 - 1), top = -.245 + w * w * .062 + w * .034, p = on(x, top - v * (1 - w * w) * .085, .004); return [p[0], p[1], p[2], 0, 0]; }, black);
+      for (const r of [.034, .070]) line(Array.from({ length: 7 }, (_, i) => { const a = (i / 6 - .5) * 1.9; return [Math.sin(a) * r, .225 + Math.cos(a) * r]; }), .0115, paintRed); D.ball(on(0, .225, .008), .019, paintRed);
     }
-    if (id === 'burglar') { D.ball([0, .055, .03], [.36, .12, .325], matt('#14120f')); D.pair((s) => { D.ball([s * .125, .055, .325], [.075, .06, .03], M.matt('#fff6ea')); D.ball([s * .125 + .02, .05, .352], [.03, .036, .012], matt('#14100d')); }); D.turn([0, .2, -.01], [[.37, -.03], [.375, .05], [.33, .2], [.2, .29], [0, .32]], cloth('#14120f')); D.ring([0, .2, -.01], .355, .035, cloth('#2b2822')); }
-    if (id === 'gas') { D.ball([0, .02, .035], [.365, .375, .335], M.matt('#39463a')); D.pair((s) => { D.ring([s * .145, .07, .31], .1, .028, M.metal(), all(rotY(s * 16), rotX(90))); D.ball([s * .145, .07, .315], [.092, .092, .04], M.light('#ffb45a', .75)); D.group(all(move(s * .2, -.2, .27), rotY(s * 40), rotX(90)), () => D.turn([0, 0, 0], [[0, .16], [.1, .16], [.1, .02], [.075, 0]], M.metal('#7a8a7c'), grow(1), true)); }); D.group(all(move(0, -.13, .36), rotX(90)), () => D.turn([0, 0, 0], [[0, .07], [.07, .07], [.085, 0]], M.matt('#22291f'), grow(1), true)); D.rod([[-.3, .24, .1], [0, .37, .13], [.3, .24, .1]], .02, M.matt('#22291f')); }
-    if (id === 'shades') { D.pair((s) => { D.box([s * .15, .055, .325], [.245, .13, .035], M.shiny('#0b0b0d'), rotY(s * 10), .04, .012); D.rod([[s * .26, .07, .3], [s * .35, .06, .06]], .014, M.gold()); D.box([s * .15 - .03, .075, .347], [.1, .014, .006], M.light('#ffffff', .9), all(rotY(s * 10), rotZ(24))); }); D.rod([[-.05, .08, .335], [.05, .08, .335]], .015, M.gold()); D.ball([0, .3, -.03], [.3, .17, .27], shiny('#2a180e')); D.ball([.08, .4, .12], [.2, .12, .13], shiny('#2a180e'), rotZ(-16)); for (let i = 0; i < 3; i++) { const k = D.calm ? .7 : (D.t * .7 + i * .33) % 1; D.ball([-.24 + i * .24, .13 + k * .06, .36], .018 * Math.sin(k * 3.14), M.light('#ffffff', 2.4)); } }
-    if (id === 'tinfoil') { const foil = M.metal('#e4ebf2'); D.group(all(move(0, .2, -.01), rotZ(7)), () => { D.sheet('tinfoil', (u, v) => { const a = u * Math.PI * 2, h = v, crease = 1 + .09 * Math.sin(a * 7 + h * 5) * (1 - h) + .05 * Math.sin(a * 13 + h * 17), r = (.4 * (1 - h) ** .85 + .012) * crease; return [Math.cos(a) * r, -.04 + h * .62 + .02 * Math.sin(a * 5), Math.sin(a) * r]; }, foil); D.turn([0, -.04, 0], [[.36, .02], [.47, -.03], [.48, 0], [.37, .05]], foil, grow(1), true); D.ball([0, .59, 0], .045, foil); }); }
-    if (id === 'owl') { const f = M.cloth('#8a6844'), l = M.cloth('#e8d2a8'); D.ball([0, .03, .02], [.39, .4, .35], f); D.pair((s) => { D.ball([s * .15, .08, .25], [.175, .185, .13], l); D.ball([s * .15, .08, .345], [.105, .11, .05], M.light('#ffc23d', 1.1)); D.ball([s * .15, .08, .385], [.052, sad > .4 ? .02 : .062, .025], M.shiny('#0b0906')); D.cone([s * .24, .33, .03], .1, .26, f, rotZ(s * -24)); for (let i = 0; i < 3; i++) D.rod([[s * (.1 + i * .06), .27 - i * .02, .29 - i * .03], [s * (.13 + i * .08), .33 - i * .02, .24 - i * .03]], .022, l); }); D.cone([0, -.01, .4], .055, .15, M.shiny('#e8852a'), rotX(150)); for (let i = 0; i < 7; i++) D.ball([-.18 + (i % 4) * .12 + (i > 3 ? .06 : 0), -.16 - (i > 3 ? .09 : 0), .3 - Math.abs(i % 4 - 1.5) * .03], [.05, .06, .03], l); }
+    if (id === 'burglar') { D.clay('domino', (c) => c.cut(.02, c.blend(.04, c.egg(0, .05, -.01, .425, .15, .405), c.limb(0, .06, .37, .10, 0, .02, .40, .07)), c.both(c.egg(.16, .035, .45, .10, .075, .16))), matt('#14120f'), grow(1), .03); D.clay('beanie', (c) => c.cut(.02, c.egg(0, .12, -.03, .45, .43, .43), c.block(0, -.30, 0, 1, .52, 1, .01)), cloth('#3a3f4a', '#22262e')); D.clay('beanie edge', (c) => c.patch(c.egg(0, .12, -.03, .45, .43, .43), .035, c.block(0, .265, 0, 1, .05, 1, .02)), cloth('#c22a1f')); }
+    if (id === 'gas') { D.clay('gas', (c) => c.blend(.06, c.egg(0, .0, .03, .375, .42, .36), c.egg(0, -.20, .30, .17, .15, .14)), matt('#5b6f57', '#3a4838')); D.pair((s) => { D.ring([s * .165, .07, .345], .125, .034, steel, all(rotY(s * 18), rotX(90))); D.ball([s * .165, .07, .345], [.115, .115, .05], lamp('#ffb45a', .9), rotY(s * 18)); D.group(all(move(s * .25, -.24, .30), rotY(s * 48), rotX(90)), () => D.turn([0, 0, 0], [[0, .20], [.12, .20], [.13, .15], [.13, .04], [.09, 0]], bronze ? cast : M.shiny('#8c9c8e'), grow(1), true)); }); D.group(all(move(0, -.19, .42), rotX(90)), () => D.turn([0, 0, 0], [[0, .07], [.08, .07], [.1, 0]], matt('#22291f'), grow(1), true)); }
+    if (id === 'shades') { D.pair((s) => { D.box([s * .175, .04, .375], [.30, .17, .04], M.shiny('#0b0b0d'), rotY(s * 12), .05, .014); D.rod([[s * .32, .06, .33], [s * .42, .08, .04]], .018, M.gold()); D.box([s * .175 - .03, .065, .402], [.13, .018, .006], M.light('#ffffff', .9), all(rotY(s * 12), rotZ(24))); }); D.rod([[-.05, .08, .39], [.05, .08, .39]], .018, M.gold()); D.clay('quiff', (c) => c.blend(.06, c.egg(0, .30, .12, .33, .14, .22), c.vein(.06, [-.20, .32, .24, .09], [.02, .42, .32, .11], [.22, .36, .28, .07])), shiny('#3a2014', '#6b3c1e')); for (let i = 0; i < 3; i++) { const k = D.calm ? .7 : (D.t * .7 + i * .33) % 1; D.ball([-.26 + i * .26, .13 + k * .06, .42], .022 * Math.sin(k * 3.14), M.light('#ffffff', 2.4)); } }
+    if (id === 'tinfoil') { const foil = bronze ? cast : M.metal('#e4ebf2'); D.group(all(move(0, .30, -.05), rotZ(7), grow(1.42)), () => { D.sheet('tinfoil', (u, v) => { const a = u * Math.PI * 2, h = v, crease = 1 + .09 * Math.sin(a * 7 + h * 5) * (1 - h) + .05 * Math.sin(a * 13 + h * 17), r = (.4 * (1 - h) ** .85 + .012) * crease; return [Math.cos(a) * r, -.04 + h * .62 + .02 * Math.sin(a * 5), Math.sin(a) * r]; }, foil); D.turn([0, -.04, 0], [[.36, .02], [.47, -.03], [.48, 0], [.37, .05]], foil, grow(1), true); D.ball([0, .59, 0], .045, foil); }); }
+    if (id === 'owl') { const f = cloth('#8a6844', '#5e442a'), l = cloth('#f0dcb4', '#d8b888'); D.clay('owl', (c) => c.blend(.07, c.egg(0, .04, -.02, .48, .48, .44), c.both(c.limb(.28, .36, .02, .16, .48, .66, -.02, .02)), c.both(c.limb(.05, .20, .40, .06, .34, .36, .24, .05))), f); D.pair((s) => { D.ball([s * .185, .05, .31], [.21, .22, .14], l); D.ball([s * .185, .05, .415], [.13, .135, .05], lamp('#ffc23d', 1.1)); D.ball([s * .185, .05, .455], [.065, sad > .4 ? .025 : .078, .025], M.shiny('#0b0906')); }); D.cone([0, -.03, .47], .07, .18, bronze ? cast : M.shiny('#e8852a'), rotX(150)); for (let i = 0; i < 7; i++) D.ball([-.22 + (i % 4) * .145 + (i > 3 ? .07 : 0), -.20 - (i > 3 ? .11 : 0), .36 - Math.abs(i % 4 - 1.5) * .035 - (i > 3 ? .05 : 0)], [.065, .075, .04], l); }
   }
   /** What it is told with. The hand is at 0, and the bell points to +z. */
   function horn(D, it, win, bronze) {
@@ -108,12 +105,21 @@
   }
 
   const nice = (n) => Math.round(n).toLocaleString('en-US');
-  /** The currency as an object, for the top bar. */
-  function currency(D) { const { M } = D; D.turn([0, 0, 0], [[0, 1.04], [.1, .8], [.34, .34], [.6, -.12], [.66, -.42], [.5, -.78], [.24, -.95], [0, -.99]], M.lit('#ff3348', .16)); }
+  /** The currency for the top bar: golden intel on a USB stick. */
+  function currency(D) {
+    const { M, rotX, rotY, rotZ } = D, box = (more, dome, extra) => M.mint(more, { dome, slab: 1, ...extra });
+    D.group(D.all(rotZ(-32), D.grow(1.06)), () => {
+      D.box([0, .66, 0], [.60, .72, .26], box(.12, .5), undefined, .06, .05); D.box([0, .32, 0], [.78, .16, .40], box(.0, .4), undefined, .07, .06); D.box([0, -.38, 0], [.96, 1.30, .46], box(-.04, .55), undefined, .26, .12);
+      for (const a of [0, 180]) D.group(rotY(a), () => {
+        for (const x of [-.14, .14]) D.box([x, .74, .12], [.14, .16, .05], M.mint(-.7), undefined, .03, .02);
+        D.rod([[-.24, .17, .2], [.24, .17, .2], [.40, .02, .2], [.40, -.78, .2], [.24, -.94, .2], [-.24, -.94, .2], [-.40, -.78, .2], [-.40, .02, .2], [-.24, .17, .2]], .055, M.mint(.12), false);
+      });
+    });
+  }
   root.Hero = {
     money: currency,
-    name: 'The Whistleblower', color: '#ff3348', ink: '#fff6ef', night: '#0a1411', low: '#24473a', coin: 'leaks', goal: 'open every file of an edition.', view: { at: [0, .02], zoom: .95 }, small: { zoom: 1.95, at: [-.28, .72] },
-    slots: [{ id: 'coat', name: 'Coats', view: { at: [-.28, -.35], zoom: 1.25 } }, { id: 'mask', name: 'Masks', view: { at: [-.28, .62], zoom: 1.9 } }, { id: 'bugle', name: 'Bugles', view: { at: [.16, .16], zoom: 2, turn: -26 } }, { id: 'antenna', name: 'Antennas', view: { at: [.8, .16], zoom: 1.75, turn: -8 } }],
+    name: 'The Whistleblower', color: '#ff3348', ink: '#fff6ef', night: '#0a1411', low: '#24473a', coin: 'leaks', goal: 'open every file of an edition.', view: { at: [0, .04], zoom: .9 }, small: { zoom: 1.95, at: [0, .62] },
+    slots: [{ id: 'coat', name: 'Coats', view: { at: [0, -.3], zoom: 1.35 } }, { id: 'mask', name: 'Masks', view: { at: [0, .66], zoom: 1.9 } }, { id: 'bugle', name: 'Bugles', view: { at: [.72, .2], zoom: 1.8, turn: -18 } }, { id: 'antenna', name: 'Antennas', view: { at: [.36, 1.08], zoom: 1.5, turn: -10 } }],
     items, badges, earned: (s) => L.book(s).points, daily: (s) => L.daily(s), figure, freeze: { name: 'Radio Silence', a: 'a', price: 8000, how: 'Nobody can trace a quiet line.' },
     heat: { name: 'Signal Map', colors: ['#5c1620', '#97202f', '#cf2c40', '#ff5a68'], miss: '#0a1411' },
     facts(s) { const n = Game.wallet(Game.revive(s.game), L.book(s).points).life, r = L.rank(n), g = B.groups(s); return [['Your clearance', r.name], ['Leaked in total', `${nice(n)} leaks`], ...(r.next ? [[`Next: ${r.next[1]}`, `at ${nice(r.next[0])}`]] : [['The hatch', 'Open']]), ['Red strings', nice(B.live(s, 'string').length)], ['Theories', nice(g.filter((x) => x.theory).length)], ['Called it', nice(B.live(s, 'string').filter((x) => x.called).length)]]; },
